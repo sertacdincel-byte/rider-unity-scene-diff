@@ -1,0 +1,36 @@
+<idea-plugin>
+  <id>com.bytelab.unitydiff</id>
+  <name>Unity Scene Diff</name>
+  <version>1.0.1</version>
+  <vendor>Bytelab</vendor>
+  <description><![CDATA[
+    <p>Readable diffs of Unity scenes and prefabs. The diff window offers a "Unity scene" viewer next to the text viewer:</p>
+    <ul>
+      <li>By change: the same edit on many objects is one row.</li>
+      <li>By hierarchy: the changed objects in their tree, with an Inspector-like before and after panel.</li>
+      <li>Asset, script and prefab names come from the git history of each side. Fields deleted from a script are shown as deleted.</li>
+      <li>Lines that cannot be interpreted are listed as they are; double-click any row to see its line in the text diff.</li>
+    </ul>
+    <p>Everything runs locally and needs git on the PATH. The Unity project has to use text serialization.</p>
+  ]]></description>
+  <change-notes><![CDATA[
+    <p><b>1.0.1</b></p>
+    <ul>
+      <li>"Değişmeyen alanlar" now works on prefab instances: the fields are read from the prefab at each side's commit.</li>
+      <li>Fields that differ only because the prefab file changed say so.</li>
+      <li>References that went back to the prefab's value are no longer shown as missing.</li>
+      <li>With several objects selected, fields on which they disagree are marked.</li>
+    </ul>
+    <p><b>1.0.0</b></p>
+    <ul>
+      <li>First release.</li>
+    </ul>
+  ]]></change-notes>
+  <idea-version since-build="263"/>
+  <dependencies>
+    <plugin id="com.intellij.modules.platform"/>
+  </dependencies>
+  <extensions defaultExtensionNs="com.intellij">
+    <diff.DiffTool implementation="com.bytelab.unitydiff.SceneDiffTool"/>
+  </extensions>
+</idea-plugin>
