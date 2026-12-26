@@ -2,6 +2,7 @@ package com.bytelab.unitydiff.core.git;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
@@ -10,18 +11,22 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.RecursiveAction;
 import java.util.stream.Stream;
 
 /**
  * Every path a guid ever had, newest first, collected from the {@code .meta} files of the whole git history
- * and of the package cache. Git objects never change, so the result is kept on disk and only extended.
+ * and of the package cache; or, from {@link #disk}, the paths guids have on disk now. Git objects never change, so the result is kept on disk and only extended.
  */
 public final class GuidIndex {
     private final Map<String, List<String>> paths = new HashMap<>();
@@ -54,6 +59,103 @@ public final class GuidIndex {
         for (String[] r : history(repo, cacheDir.resolve("metas.tsv"))) ix.add(r[0], r[1]);
         for (String[] r : packages(repo, cacheDir.resolve("packages.tsv"))) ix.add(r[0], r[1]);
         return ix;
+    }
+
+    /** The project's files as they are now, for a project without git. Only {@code .meta} files that changed since the last call are read. */
+    public static GuidIndex disk(Path project, Path cacheDir) throws IOException {
+        Files.createDirectories(cacheDir);
+        Path cache = cacheDir.resolve("disk.tsv");
+        Map<String, String[]> known = new HashMap<>();
+        if (Files.exists(cache)) {
+            try (BufferedReader r = Files.newBufferedReader(cache)) {
+                for (String l; (l = r.readLine()) != null; ) {
+                    String[] f = l.split("\t", 3);
+                    if (f.length == 3) known.put(f[2], f);
+                }
+            }
+        }
+        Map<String, String[]> now = new ConcurrentHashMap<>();
+        // Few threads: a big project has far more files than a disk should be asked for at once.
+        try (ForkJoinPool pool = new ForkJoinPool(4)) {
+            for (String d : new String[]{"Assets", "Packages"}) {
+                if (Files.isDirectory(project.resolve(d))) pool.invoke(new Folder(project, project.resolve(d), known, now));
+            }
+        }
+        List<String[]> rows = new ArrayList<>(now.values());
+        // Assets before Packages, and always the same one first if two files share a guid.
+        rows.sort(Comparator.comparing(r -> r[2]));
+        boolean same = known.size() == rows.size();
+        for (String[] r : rows) same = same && known.get(r[2]) == r;
+        if (!same) write(cache, rows.stream().map(r -> String.join("\t", r)));
+        GuidIndex ix = new GuidIndex();
+        for (String[] r : rows) if (!r[1].isEmpty()) ix.add(r[1], r[2]);
+        for (String[] r : packages(project, cacheDir.resolve("packages.tsv"))) ix.add(r[0], r[1]);
+        return ix;
+    }
+
+    /** Reads the {@code .meta} files below one folder into rows of size and time, guid, and asset path. */
+    private static final class Folder extends RecursiveAction {
+        private static final long serialVersionUID = 1;
+        private final transient Path project, dir;
+        private final transient Map<String, String[]> known, out;
+
+        Folder(Path project, Path dir, Map<String, String[]> known, Map<String, String[]> out) {
+            this.project = project;
+            this.dir = dir;
+            this.known = known;
+            this.out = out;
+        }
+
+        @Override
+        protected void compute() {
+            List<Folder> inner = new ArrayList<>();
+            try {
+                Files.walkFileTree(dir, Set.of(), 1, new SimpleFileVisitor<>() {
+                    @Override
+                    public FileVisitResult visitFile(Path f, BasicFileAttributes at) {
+                        String n = f.getFileName().toString();
+                        if (at.isDirectory()) {
+                            // Unity does not import these folders.
+                            if (!n.startsWith(".") && !n.endsWith("~")) inner.add(new Folder(project, f, known, out));
+                        } else if (n.endsWith(".meta")) {
+                            meta(f, at.size() + ":" + at.lastModifiedTime().toMillis());
+                        }
+                        return FileVisitResult.CONTINUE;
+                    }
+
+                    @Override
+                    public FileVisitResult visitFileFailed(Path f, IOException e) {
+                        return FileVisitResult.CONTINUE;
+                    }
+                });
+            } catch (IOException ignored) {
+                // An unreadable folder only costs its names in the diff.
+            }
+            invokeAll(inner);
+        }
+
+        private void meta(Path f, String stamp) {
+            String p = project.relativize(f).toString().replace('\\', '/');
+            p = p.substring(0, p.length() - 5);
+            String[] row = known.get(p);
+            if (row == null || !row[0].equals(stamp)) {
+                try {
+                    row = new String[]{stamp, Objects.requireNonNullElse(guid(f), ""), p};
+                } catch (IOException e) {
+                    return;
+                }
+            }
+            out.put(p, row);
+        }
+
+        /** Unity writes the guid at the top; import settings below it can be long. */
+        private static String guid(Path f) throws IOException {
+            try (InputStream in = Files.newInputStream(f)) {
+                byte[] top = in.readNBytes(128);
+                String g = guidOf(new String(top, StandardCharsets.ISO_8859_1));
+                return g != null || top.length < 128 ? g : guidOf(new String(top, StandardCharsets.ISO_8859_1) + new String(in.readAllBytes(), StandardCharsets.ISO_8859_1));
+            }
+        }
     }
 
     /** Rows of blob, guid and path; only blobs that are not cached yet are read. */
@@ -173,8 +275,13 @@ public final class GuidIndex {
 
     private static void write(Path file, Stream<String> lines) throws IOException {
         Path tmp = Files.createTempFile(file.getParent(), file.getFileName().toString(), ".tmp");
-        Files.write(tmp, (Iterable<String>) lines::iterator);
-        Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+        try {
+            Files.write(tmp, (Iterable<String>) lines::iterator);
+            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            // Another process may be reading the cache. Without it the next load only takes longer.
+            Files.deleteIfExists(tmp);
+        }
     }
 
     static String guidOf(String meta) {

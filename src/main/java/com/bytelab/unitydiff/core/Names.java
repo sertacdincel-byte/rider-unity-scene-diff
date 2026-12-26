@@ -60,7 +60,28 @@ public final class Names {
                 114, "MonoBehaviour", 120, "LineRenderer", 135, "SphereCollider", 136, "CapsuleCollider",
                 137, "SkinnedMeshRenderer", 157, "LightmapSettings", 195, "NavMeshAgent", 196, "NavMeshSettings",
                 198, "ParticleSystem", 199, "ParticleSystemRenderer", 205, "LODGroup", 212, "SpriteRenderer",
-                222, "CanvasRenderer", 223, "Canvas", 224, "RectTransform", 225, "CanvasGroup", 1001, "PrefabInstance"};
+                222, "CanvasRenderer", 223, "Canvas", 224, "RectTransform", 225, "CanvasGroup", 1001, "PrefabInstance",
+                171741748, "ArticulationBody", 180, "AudioBehaviour", 181, "AudioFilter", 166, "AudioChorusFilter", 170, "AudioDistortionFilter",
+                168, "AudioEchoFilter", 165, "AudioHighPassFilter", 169, "AudioLowPassFilter", 164, "AudioReverbFilter", 167, "AudioReverbZone",
+                183, "Cloth", 53, "Collider2D", 61, "BoxCollider2D", 70, "CapsuleCollider2D", 58, "CircleCollider2D", 66, "CompositeCollider2D",
+                893571522, "CustomCollider2D", 68, "EdgeCollider2D", 60, "PolygonCollider2D", 19719996, "TilemapCollider2D", 75, "ConstantForce",
+                248, "Effector2D", 249, "AreaEffector2D", 253, "BuoyancyEffector2D", 251, "PlatformEffector2D", 250, "PointEffector2D",
+                252, "SurfaceEffector2D", 124, "FlareLayer", 1742807556, "GridLayout", 156049354, "Grid", 1839735485, "Tilemap", 122, "Halo",
+                285090594, "IConstraint", 895512359, "AimConstraint", 1183024399, "LookAtConstraint", 1773428102, "ParentConstraint",
+                1818360608, "PositionConstraint", 1818360609, "RotationConstraint", 1818360610, "ScaleConstraint", 230, "Joint2D",
+                229, "AnchoredJoint2D", 232, "DistanceJoint2D", 255, "FixedJoint2D", 256, "FrictionJoint2D", 233, "HingeJoint2D",
+                234, "SliderJoint2D", 231, "SpringJoint2D", 235, "WheelJoint2D", 254, "RelativeJoint2D", 257, "TargetJoint2D", 123, "LensFlare",
+                220, "LightProbeGroup", 259, "LightProbeProxyVolume", 208, "NavMeshObstacle", 191, "OffMeshLink", 330, "ParticleSystemForceField",
+                246, "PhysicsUpdateBehaviour2D", 247, "ConstantForce2D", 320, "PlayableDirector", 119, "Projector", 215, "ReflectionProbe",
+                45, "Skybox", 210, "SortingGroup", 1542919678, "StreamingController", 218, "Terrain", 328, "VideoPlayer", 2083052967, "VisualEffect",
+                182, "WindZone", 56, "Collider", 143, "CharacterController", 154, "TerrainCollider", 146, "WheelCollider", 57, "Joint",
+                144, "CharacterJoint", 153, "ConfigurableJoint", 138, "FixedJoint", 59, "HingeJoint", 145, "SpringJoint",
+                1652712579, "MultiplayerRolesData", 192, "OcclusionArea", 41, "OcclusionPortal", 25, "Renderer", 227, "BillboardRenderer",
+                1120581460, "RenderAs2D", 331, "SpriteMask", 1971053207, "SpriteShapeRenderer", 483693784, "TilemapRenderer",
+                1931382933, "UIRenderer", 73398921, "VFXRenderer", 50, "Rigidbody2D", 102, "TextMesh", 193, "Tree", 29, "OcclusionCullingSettings",
+                74, "AnimationClip", 1660057539, "SceneRoots", 850595691, "LightingSettings", 115, "MonoScript", 156, "TerrainData",
+                238, "NavMeshData", 258, "LightProbes", 134, "PhysicsMaterial", 213, "Sprite", 48, "Shader", 49, "TextAsset", 83, "AudioClip",
+                84, "RenderTexture", 89, "Cubemap", 91, "AnimatorController"};
         for (int i = 0; i < c.length; i += 2) CLASSES.put((Integer) c[i], (String) c[i + 1]);
     }
 

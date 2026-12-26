@@ -113,7 +113,9 @@ final class Values {
         }
         if (isBuiltinGuid(g)) return new Value(Value.Type.REFERENCE, BUILTIN.getOrDefault(id, "Built-in " + id), List.of(Long.toString(id), g));
         Source.Asset a = scene.prefabs.assetOf(g);
-        if (a == null) return new Value(Value.Type.MISSING_REFERENCE, "Missing (" + g.substring(0, Math.min(8, g.length())) + "…)", List.of(Long.toString(id), g));
+        String cut = " (" + g.substring(0, Math.min(8, g.length())) + "…)";
+        if (a == null && !scene.prefabs.exact()) return new Value(Value.Type.REFERENCE, "Unknown asset" + cut, List.of(Long.toString(id), g));
+        if (a == null) return new Value(Value.Type.MISSING_REFERENCE, "Missing" + cut, List.of(Long.toString(id), g));
         return new Value(a.exists() ? Value.Type.REFERENCE : Value.Type.MISSING_REFERENCE, a.name(), List.of(Long.toString(id), g, a.path()));
     }
 }

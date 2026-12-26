@@ -201,6 +201,12 @@ public final class ScenePanel extends JPanel {
         repaint();
     }
 
+    /** Replaces the status line until the next comparison. */
+    public void notice(String s) {
+        status.setText(s);
+        status.setToolTipText(s);
+    }
+
     /** Shows a comparison. A second call for the same file keeps the view and the selection. */
     public void show(SceneDiff.Result r, String fileName, String revisions, String note) {
         boolean first = result == null;

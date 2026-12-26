@@ -62,7 +62,7 @@ final class Scripts {
     }
 
     Schema of(String guid, String className) {
-        if (guid == null) return null;
+        if (guid == null || !source.exact()) return null;
         return schemas.computeIfAbsent(guid + "|" + className, k -> {
             Source.Asset a = source.asset(guid);
             if (a == null || !a.exists() || !a.path().endsWith(".cs")) return Optional.empty();

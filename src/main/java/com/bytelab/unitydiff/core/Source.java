@@ -27,6 +27,14 @@ public interface Source {
     /** Paths on this side whose file name is {@code fileName}. */
     List<String> named(String fileName);
 
+    /**
+     * False when this is the project at another time than the side it stands for. Names found in it are still
+     * worth showing, but its contents prove nothing: not that a value equals the prefab's, nor that a script lost a field.
+     */
+    default boolean exact() {
+        return true;
+    }
+
     Source NONE = new Source() {
         @Override
         public Asset asset(String guid) {
@@ -41,6 +49,11 @@ public interface Source {
         @Override
         public List<String> named(String fileName) {
             return List.of();
+        }
+
+        @Override
+        public boolean exact() {
+            return false;
         }
     };
 }

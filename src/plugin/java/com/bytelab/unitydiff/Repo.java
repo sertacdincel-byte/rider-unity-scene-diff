@@ -24,8 +24,7 @@ final class Repo {
 
     private Repo(Path root) {
         this.root = root;
-        String id = UUID.nameUUIDFromBytes(root.toString().getBytes(StandardCharsets.UTF_8)).toString();
-        cache = PathManager.getSystemDir().resolve("unity-scene-diff").resolve(id);
+        cache = cache(root);
     }
 
     /** The repository that holds {@code file}, or null. */
@@ -35,6 +34,30 @@ final class Repo {
             if (Files.exists(p.resolve(".git"))) return ALL.computeIfAbsent(p, Repo::new);
         }
         return null;
+    }
+
+    /** The Unity project that holds {@code file}, with or without git, or null. */
+    static Path project(Path file) {
+        for (Path p = file.toAbsolutePath().normalize().getParent(); p != null; p = p.getParent()) {
+            if (Files.isDirectory(p.resolve("Assets")) && Files.isDirectory(p.resolve("ProjectSettings"))) return p;
+        }
+        return null;
+    }
+
+    static boolean firstTime(Path project) {
+        return !Files.exists(cache(project).resolve("disk.tsv"));
+    }
+
+    /** The project's names on disk now. One at a time: a second window waits and then finds the names cached. */
+    static GuidIndex disk(Path project) throws IOException {
+        synchronized (ALL) {
+            return GuidIndex.disk(project, cache(project));
+        }
+    }
+
+    private static Path cache(Path root) {
+        String id = UUID.nameUUIDFromBytes(root.toString().getBytes(StandardCharsets.UTF_8)).toString();
+        return PathManager.getSystemDir().resolve("unity-scene-diff").resolve(id);
     }
 
     boolean firstTime() {

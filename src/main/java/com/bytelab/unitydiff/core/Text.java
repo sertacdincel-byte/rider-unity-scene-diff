@@ -7,13 +7,17 @@ final class Text {
     private Text() {}
 
     static String[] lines(String s) {
+        return lines(s, new Lines());
+    }
+
+    static String[] lines(String s, Lines shared) {
         List<String> out = new ArrayList<>();
         int i = !s.isEmpty() && s.charAt(0) == '\uFEFF' ? 1 : 0;
         while (i < s.length()) {
             int n = s.indexOf('\n', i);
             int e = n < 0 ? s.length() : n;
             int t = e > i && s.charAt(e - 1) == '\r' ? e - 1 : e;
-            out.add(s.substring(i, t));
+            out.add(shared.share(s, i, t));
             i = e + 1;
         }
         return out.toArray(String[]::new);

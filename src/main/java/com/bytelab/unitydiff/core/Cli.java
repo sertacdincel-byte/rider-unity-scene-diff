@@ -71,7 +71,7 @@ public final class Cli {
         try (GitBatch g = new GitBatch(repo)) {
             String x = g.text(rev + "^:" + path), y = g.text(rev + ":" + path);
             if (x != null && !UnityFile.isUnityYaml(x) || y != null && !UnityFile.isUnityYaml(y)) {
-                System.out.println("not a text asset");
+                System.out.println("not a readable Unity asset");
                 return false;
             }
             print(SceneDiff.compare(x, y, new GitSource(repo, g, ix, rev + "^"), new GitSource(repo, g, ix, rev)), quiet, all);

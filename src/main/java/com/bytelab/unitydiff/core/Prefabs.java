@@ -43,6 +43,10 @@ final class Prefabs {
         return guid == null ? null : source.asset(guid);
     }
 
+    boolean exact() {
+        return source.exact();
+    }
+
     boolean isModel(String guid) {
         Source.Asset a = guid == null ? null : source.asset(guid);
         return a != null && switch (a.extension()) {
@@ -105,7 +109,7 @@ final class Prefabs {
 
     /** The override entry or plain value an instance of {@code guid} inherits; null when it cannot be read. */
     Node value(String guid, long id, String path) {
-        return value(guid, id, path, 0);
+        return !source.exact() && !isModel(guid) ? null : value(guid, id, path, 0);
     }
 
     private Node value(String guid, long id, String path, int depth) {
@@ -137,6 +141,7 @@ final class Prefabs {
 
     Origin origin(String guid, long id) {
         List<Layer> layers = new ArrayList<>();
+        if (!source.exact()) return new Origin(null, null, layers);
         for (int depth = 0; depth <= MAX_DEPTH; depth++) {
             Located l = isModel(guid) ? null : locate(guid, id, depth);
             if (l == null) break;

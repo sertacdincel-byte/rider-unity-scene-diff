@@ -1,10 +1,10 @@
 package com.bytelab.unitydiff.core.git;
 
+import com.bytelab.unitydiff.core.BinaryAsset;
 import com.bytelab.unitydiff.core.Source;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -52,7 +52,7 @@ public final class GitSource implements Source {
         try {
             if (path.startsWith(PACKAGES)) {
                 Path f = repo.resolve(path);
-                return Files.isRegularFile(f) ? new String(Files.readAllBytes(f), StandardCharsets.UTF_8) : null;
+                return Files.isRegularFile(f) ? BinaryAsset.decode(Files.readAllBytes(f)) : null;
             }
             return git.text(rev + ":" + path);
         } catch (IOException e) {

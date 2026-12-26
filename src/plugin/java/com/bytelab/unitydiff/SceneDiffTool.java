@@ -33,7 +33,7 @@ public final class SceneDiffTool implements FrameDiffTool {
         List<SceneSide> out = new ArrayList<>();
         boolean scene = false;
         for (DiffContent c : r.getContents()) {
-            SceneSide s = SceneSide.of(c);
+            SceneSide s = SceneSide.of(r, c, out.size());
             out.add(s);
             if (s.empty()) continue;
             if (s.path() == null) continue;

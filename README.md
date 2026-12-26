@@ -17,7 +17,7 @@ Everything runs locally.
 
 ## Install
 
-Needs Rider 2026.3 (build 263) or later, `git` on the PATH, and a Unity project that uses text serialization (Asset Serialization: Force Text).
+Needs Rider 2026.3 (build 263) or later, a Unity project, and `git` on the PATH if the project is in git. Scenes can be saved as text or as binary (Asset Serialization: Force Text, Mixed or Force Binary).
 
 ### From the plugin repository (recommended)
 
@@ -60,11 +60,14 @@ It needs Java 21 or later; Rider's own is in `%LOCALAPPDATA%\Programs\Rider\jbr\
 
 - **Reader** (`UnityFile`, `Parser`): splits the file into its `--- !u!` documents and parses only the ones that differ.
   It handles just the YAML Unity writes and never throws on odd input.
+- **Binary files** (`BinaryAsset`): writes a binary asset as the text Unity would have saved, using the type descriptions
+  inside the file, so everything after it works the same. An object that does not match its description is kept as raw bytes.
 - **Comparison** (`SceneDiff`): turns differences into rows. Each row claims the lines it explains. What remains of a
   document must then read the same on both sides; if not, the rest is reported as raw lines. A gap in the rules
   is therefore visible in the result, never silently dropped.
 - **Project lookup** (`Source`, `git/GitSource`): asset names, prefab values and scripts are read at each side's own
-  commit. Package sources are not in git and come from `Library/PackageCache`.
+  commit. Package sources are not in git and come from `Library/PackageCache`. Without git, `git/DiskSource` reads names from the
+  `.meta` files on disk.
 - **Folded rows** (`Change.Quiet`): derived values, float noise, overrides equal to the prefab, bookkeeping.
   They are always counted.
 
@@ -86,8 +89,16 @@ The comparison reads git lazily through one pipe, so everything that touches it 
 
 - Unchanged fields of a prefab instance come from the prefab; for a model only the overrides in the scene are known.
 - Values and child names inside model files (FBX) are unknown, because they are not stored in the project as text.
-- Scenes saved in Unity's binary format cannot be read.
+- Binary scenes: files saved by the editor since Unity 5 are read, whatever the project's Unity version. Files from a player build
+  are not, because they carry no field names. A binary scene that git or an editor once treated as text is damaged for good.
+- Outside git, asset, script and prefab names come from the project as it is on disk now: a renamed asset shows its new name,
+  a deleted one its guid. Prefab values and script fields are not guessed for old versions; they are only used on the working copy's side.
+  Binary scenes also need the version control plugin to hand out bytes. Unity Version Control (Plastic) is supported.
+- Rider does not load revisions larger than 20 MB from git, so no viewer opens for them. To raise the limit, add
+  `idea.max.vcs.loaded.size.kb=204800` (for 200 MB) under **Help → Edit Custom Properties** and restart.
+- Git LFS files have to be downloaded (`git lfs pull`).
+- The text view of a converted binary scene is limited to 40 million characters; the scene view is not.
 - Script defaults are only compared when they are simple literals.
 - The guid index is built from the whole git history on first use and kept in `~/.cache/unity-diff`
-  (command line) or in Rider's system folder (viewer).
+  (command line) or in Rider's system folder (viewer). Without git it is built from the `.meta` files on disk.
 - The Unity project has to be the root of its git repository for package assets to get their names.

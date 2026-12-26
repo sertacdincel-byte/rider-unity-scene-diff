@@ -6,6 +6,8 @@ import com.bytelab.unitydiff.core.Change.Obj;
 import com.bytelab.unitydiff.core.Change.Quiet;
 import com.bytelab.unitydiff.core.Change.State;
 import com.bytelab.unitydiff.core.Change.Status;
+import com.bytelab.unitydiff.core.git.DiskSource;
+import com.bytelab.unitydiff.core.git.GuidIndex;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -162,6 +164,45 @@ public final class CoreTest {
     /** Rows that report an element; the lists here name objects that are missing from the file, which is bookkeeping. */
     private static int visible(SceneDiff.Result r) {
         return (int) fields(r).stream().filter(f -> f.quiet == null || f.quiet == Quiet.BOOKKEEPING).count();
+    }
+
+    private static void asset(java.nio.file.Path root, String path, String guid, String text) throws java.io.IOException {
+        java.nio.file.Path f = root.resolve(path);
+        java.nio.file.Files.createDirectories(f.getParent());
+        java.nio.file.Files.writeString(f, text);
+        java.nio.file.Files.writeString(root.resolve(path + ".meta"), "fileFormatVersion: 2\nguid: " + guid + "\n");
+    }
+
+    private static final String BINARY_SCRIPT = "0123456789abcdef0123456789abcdef";
+
+    /** A game object, a script on it, and a stand-in for a prefab's transform. */
+    private static byte[] binary(int format, boolean big, boolean described, String text, float speed) {
+        List<BinaryFile.Node> object = new ArrayList<>(List.of(new BinaryFile.Node(0, "GameObject", "Base", 6, 0, false), BinaryFile.node(1, "int", "m_ObjectHideFlags")));
+        object.addAll(BinaryFile.string(1, "m_Name"));
+        object.add(new BinaryFile.Node(1, "bool", "m_IsActive", 1, BinaryFile.ALIGN, false));
+        List<BinaryFile.Node> script = new ArrayList<>(List.of(BinaryFile.node(0, "MonoBehaviour", "Base")));
+        script.addAll(BinaryFile.reference(1, "PPtr<GameObject>", "m_GameObject"));
+        script.addAll(BinaryFile.reference(1, "PPtr<MonoScript>", "m_Script"));
+        script.addAll(BinaryFile.string(1, "text"));
+        script.addAll(List.of(BinaryFile.node(1, "float", "speed"),
+                new BinaryFile.Node(1, "Vector2f", "area", 1, BinaryFile.FLOW, false), BinaryFile.node(2, "float", "x"), BinaryFile.node(2, "float", "y"),
+                BinaryFile.node(1, "vector", "ids"), new BinaryFile.Node(2, "Array", "Array", 1, BinaryFile.ALIGN, true), BinaryFile.node(3, "int", "size"), BinaryFile.node(3, "int", "data"),
+                BinaryFile.node(1, "vector", "weights"), new BinaryFile.Node(2, "Array", "Array", 1, BinaryFile.ALIGN, true), BinaryFile.node(3, "int", "size"), BinaryFile.node(3, "float", "data")));
+        List<BinaryFile.Node> standIn = new ArrayList<>(List.of(BinaryFile.node(0, "Transform", "Base")));
+        standIn.addAll(BinaryFile.reference(1, "PPtr<EditorExtension>", "m_CorrespondingSourceObject"));
+        BinaryFile f = new BinaryFile(format, big, described).external(BINARY_SCRIPT)
+                .type(1, false, object).type(format < 16 ? -1 : 114, false, script).type(4, true, standIn);
+        return f.object(1, 0, f.data().i(0).s("Door: A").bool(true).done())
+                .object(5, 1, f.data().i(0).l(1).i(1).l(11500000).s(text).f(speed).f(0.1f).f(-2).i(2).i(1).i(-2).i(2).f(0.5f).f(1e-7f).done())
+                .object(8, 2, f.data().i(1).l(4_000_000_000L).done()).write();
+    }
+
+    private static String readBinary(byte[] b) {
+        try {
+            return BinaryAsset.toText(b);
+        } catch (BinaryAsset.Unreadable e) {
+            return (e.noTypes ? "no types: " : "unreadable: ") + e.getMessage();
+        }
     }
 
     public static void main(String[] args) {
@@ -438,6 +479,116 @@ public final class CoreTest {
             same(1, r.raw.size());
             r = diff(two, two.replace("  m_Name: A\n", "<<<<<<< HEAD\n  m_Name: A\n"), Source.NONE);
             check(r.conflictMarkers && r.raw.size() == 1, "a committed conflict marker is reported");
+        });
+
+        for (int format = 13; format <= 22; format++) {
+            for (boolean big : new boolean[]{false, true}) {
+                byte[] b = binary(format, big, true, "it's", 1.5f);
+                // Format 13 and 14 have no mark for stand-ins of prefab objects.
+                String mark = format < 15 ? "\n" : " stripped\n";
+                test("binary format " + format + (big ? " big endian" : ""), () -> {
+                    check(BinaryAsset.is(b), "recognized");
+                    same(HEAD + "--- !u!1 &1\nGameObject:\n  m_ObjectHideFlags: 0\n  m_Name: 'Door: A'\n  serializedVersion: 6\n  m_IsActive: 1\n"
+                            + "--- !u!114 &5\nMonoBehaviour:\n  m_GameObject: {fileID: 1}\n  m_Script: {fileID: 11500000, guid: " + BINARY_SCRIPT + ", type: 3}\n"
+                            + "  text: it's\n  speed: 1.5\n  area: {x: 0.1, y: -2}\n  ids: 01000000feffffff\n  weights:\n  - 0.5\n  - 0.0000001\n"
+                            + "--- !u!4 &8" + mark + "Transform:\n  m_CorrespondingSourceObject: {fileID: 4000000000, guid: " + BINARY_SCRIPT + ", type: 3}\n", readBinary(b));
+                });
+            }
+        }
+        test("binary against binary and against text", () -> {
+            byte[] x = binary(22, false, true, "a", 1), y = binary(21, true, true, "b", 1);
+            for (String s : List.of(BinaryAsset.decode(y), BinaryAsset.decode(y).replace("\n", "\r\n"))) {
+                SceneDiff.Result r = diff(BinaryAsset.decode(x), s, Source.NONE);
+                clean(r);
+                same(1, visible(r));
+                same("b", field(r, "text").after.text());
+            }
+            try {
+                Lines shared = new Lines();
+                SceneDiff.Result r = SceneDiff.compare(UnityFile.parse(x, shared), UnityFile.parse(y, shared), Source.NONE, Source.NONE);
+                clean(r);
+                same(1, visible(r));
+            } catch (BinaryAsset.Unreadable e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        test("binary strings keep their characters", () -> {
+            for (String s : List.of("", " x", "a\nb", "say \"hi\"", "back\\slash", "ğüş 日本 \uD83D\uDE00", "- a", "{b}", "tab\there", "'q'", "#c", "null", "\u00a0", "a: b\n")) {
+                same(s, UnityFile.parse(readBinary(binary(22, false, true, s, 1))).doc(5).body().str("text"));
+            }
+        });
+        test("damaged and foreign binary files", () -> {
+            byte[] b = binary(22, false, true, "fine", 1);
+            byte[] wrong = b.clone();
+            // The length of the script's text.
+            int at = new String(b, java.nio.charset.StandardCharsets.ISO_8859_1).indexOf("fine") - 4;
+            wrong[at] = 90;
+            String s = readBinary(wrong);
+            check(s.contains("--- !u!114 &5\nMonoBehaviour:\n  unreadableBinaryData: 0000000001"), "one damaged object is kept as bytes");
+            check(s.contains("m_Name: 'Door: A'") && s.contains("fileID: 4000000000"), "the others are still read");
+            same(1, visible(diff(readBinary(b), s, Source.NONE)) > 0 ? 1 : 0);
+            check(readBinary(binary(22, false, false, "a", 1)).startsWith("no types"), "a file without type descriptions");
+            check(!BinaryAsset.is(java.util.Arrays.copyOf(b, b.length - 1)), "a cut file");
+            check(!BinaryAsset.is((HEAD + object(1, "Root", 2)).getBytes()), "a text file");
+            for (int i = 48; i < b.length; i++) {
+                byte[] c = b.clone();
+                c[i] ^= (byte) 0xff;
+                check(!readBinary(c).isEmpty(), "any damage gives a message or bytes");
+            }
+        });
+        test("git lfs pointer", () -> {
+            String id = "4d7a".repeat(16), p = "version https://git-lfs.github.com/spec/v1\noid sha256:" + id + "\nsize 12\n";
+            same(id, com.bytelab.unitydiff.core.git.GitBatch.lfsId(p.getBytes()));
+            same(null, com.bytelab.unitydiff.core.git.GitBatch.lfsId(p.replace(id, "../" + id.substring(3)).getBytes()));
+            same(null, com.bytelab.unitydiff.core.git.GitBatch.lfsId(HEAD.getBytes()));
+        });
+        test("names from the project on disk", () -> {
+            try {
+                java.nio.file.Path root = java.nio.file.Files.createTempDirectory("unity-diff-test"), cache = root.resolve("cache");
+                try {
+                    String prefab = HEAD + object(11, "Lamp", 22) + transform(22, 11, 0, "{x: 1, y: 0, z: 0}");
+                    asset(root, "Assets/Props/Lamp.prefab", PREFAB, prefab);
+                    asset(root, "Assets/Mover.cs", SCRIPT, "public class Mover : MonoBehaviour { public int speed; }");
+                    asset(root, "Packages/tools/Copy.prefab", PREFAB, prefab);
+                    asset(root, "Assets/Samples~/Hidden.prefab", INNER, prefab);
+                    asset(root, "Library/PackageCache/com.example.kit@1/Kit.cs", MODEL, "class Kit {}");
+                    GuidIndex ix = GuidIndex.disk(root, cache);
+                    Source now = new DiskSource(root, ix, true), then = new DiskSource(root, ix, false);
+                    same("Assets/Props/Lamp.prefab", now.asset(PREFAB).path());
+                    same(2, ix.paths(PREFAB).size());
+                    same(null, now.asset(INNER));
+                    same("Kit", now.asset(MODEL).name());
+                    same(List.of("Assets/Mover.cs"), now.named("Mover.cs"));
+
+                    String a = HEAD + instance(7, PREFAB, ""), b = HEAD + instance(7, PREFAB, mod(22, PREFAB, "m_LocalPosition.x", "1"));
+                    same(Quiet.SAME_AS_PREFAB, fields(diff(a, b, now)).get(0).quiet);
+                    SceneDiff.Result r = diff(a, b, then);
+                    same(null, fields(r).get(0).quiet);
+                    same(Value.UNKNOWN_PREFAB, fields(r).get(0).before);
+                    same("Transform", r.objects.get(0).components.get(0).type);
+                    r = diff(behaviour("  speed: 1\n  gone: 2\n"), behaviour("  speed: 1\n"), then);
+                    same(State.REMOVED, field(r, "gone").state);
+                    same("Mover", r.objects.get(0).components.get(0).type);
+                    same(State.SCRIPT_REMOVED, field(diff(behaviour("  speed: 1\n  gone: 2\n"), behaviour("  speed: 1\n"), then, now), "gone").state);
+                    String x = behaviour("  target: {fileID: 5, guid: " + INNER + ", type: 3}\n"), y = behaviour("  target: {fileID: 0}\n");
+                    same(Value.Type.REFERENCE, field(diff(x, y, then), "target").before.type());
+                    same(Value.Type.MISSING_REFERENCE, field(diff(x, y, now), "target").before.type());
+
+                    java.nio.file.Files.move(root.resolve("Assets/Props"), root.resolve("Assets/Lights"));
+                    asset(root, "Assets/Mover.cs", INNER, "class Mover {}\n");
+                    java.nio.file.Files.setLastModifiedTime(root.resolve("Assets/Mover.cs.meta"), java.nio.file.attribute.FileTime.fromMillis(1_000_000));
+                    ix = GuidIndex.disk(root, cache);
+                    same("Assets/Lights/Lamp.prefab", ix.paths(PREFAB).get(0));
+                    same(List.of("Assets/Mover.cs"), ix.paths(INNER));
+                    same(List.of(), ix.paths(SCRIPT));
+                } finally {
+                    try (var all = java.nio.file.Files.walk(root)) {
+                        for (java.nio.file.Path p : all.sorted(java.util.Comparator.reverseOrder()).toList()) java.nio.file.Files.delete(p);
+                    }
+                }
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
         });
 
         System.out.println(failures == 0 ? "core tests passed" : failures + " checks failed");

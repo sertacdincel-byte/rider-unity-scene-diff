@@ -110,6 +110,15 @@ public final class UnityFile {
         return new UnityFile(Text.lines(text));
     }
 
+    public static UnityFile parse(String text, Lines shared) {
+        return new UnityFile(Text.lines(text, shared));
+    }
+
+    /** Reads a binary asset without building its whole text. */
+    public static UnityFile parse(byte[] binary, Lines shared) throws BinaryAsset.Unreadable {
+        return new UnityFile(BinaryAsset.toLines(binary, shared));
+    }
+
     public static UnityFile empty() {
         return new UnityFile(new String[0]);
     }

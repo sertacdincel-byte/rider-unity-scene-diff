@@ -1,9 +1,9 @@
 package com.bytelab.unitydiff.core.git;
 
+import com.bytelab.unitydiff.core.BinaryAsset;
 import com.bytelab.unitydiff.core.Source;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -52,7 +52,7 @@ public final class WorkingSource implements Source {
     private String read(String path) {
         try {
             Path f = repo.resolve(path);
-            return Files.isRegularFile(f) ? new String(Files.readAllBytes(f), StandardCharsets.UTF_8) : null;
+            return Files.isRegularFile(f) ? BinaryAsset.decode(Files.readAllBytes(f)) : null;
         } catch (IOException | InvalidPathException e) {
             return null;
         }

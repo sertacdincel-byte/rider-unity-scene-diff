@@ -249,6 +249,15 @@ final class Parser {
             case 't' -> sb.append('\t');
             case 'r' -> sb.append('\r');
             case '0' -> sb.append('\0');
+            case '_' -> sb.append('\u00a0');
+            case 'N' -> sb.append('\u0085');
+            case 'L' -> sb.append('\u2028');
+            case 'P' -> sb.append('\u2029');
+            case 'a' -> sb.append('\u0007');
+            case 'b' -> sb.append('\b');
+            case 'e' -> sb.append('\u001b');
+            case 'f' -> sb.append('\f');
+            case 'v' -> sb.append('\u000b');
             default -> sb.append(c);
         }
         return i + 1;

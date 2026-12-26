@@ -17,7 +17,7 @@ Her şey bilgisayarınızda çalışır.
 
 ## Kurulum
 
-Rider 2026.3 (build 263) veya üstü, PATH'te `git` ve metin olarak kaydedilen bir Unity projesi (Asset Serialization: Force Text) gerekir.
+Rider 2026.3 (build 263) veya üstü ve bir Unity projesi gerekir. Proje git'teyse PATH'te `git` de olmalıdır. Sahneler metin ya da binary kaydedilmiş olabilir.
 
 ### Eklenti deposundan (önerilen)
 
@@ -39,8 +39,12 @@ Bu yolla kurulunca güncellemeler kendiliğinden gelmez.
 ## Sınırlar
 
 - FBX gibi model dosyalarının içindeki değerler ve obje adları okunamaz. Modellerde yalnızca sahnedeki override'lar bilinir.
-- Binary kaydedilmiş sahneler okunamaz.
-- Asset isimlerinin listesi ilk kullanımda bütün git geçmişinden çıkarılır, bu yüzden ilk açılış daha uzun sürebilir.
+- Binary sahnelerde Unity 5 ve sonrasının Editor'de kaydettiği dosyalar okunur, projenin Unity sürümü fark etmez. Oyun build'inden çıkan dosyalar okunamaz, çünkü içlerinde alan adları yoktur. Git'in ya da bir editörün metin sanıp bozduğu binary sahneler de okunamaz.
+- Git dışında, örneğin Unity Version Control'de (Plastic), asset, script ve prefab adları projenin diskteki şu anki halinden okunur: adı değişen asset yeni adıyla, silinen asset guid'iyle görünür. Eski sürümler için prefab değerleri ve script alanları tahmin edilmez.
+- Rider git'ten 20 MB'tan büyük sürümleri yüklemez, bu yüzden onlarda hiçbir görünüm açılmaz. Sınırı yükseltmek için **Help → Edit Custom Properties** ile açılan dosyaya `idea.max.vcs.loaded.size.kb=204800` (200 MB) ekleyip Rider'ı yeniden başlatın.
+- Git LFS'teki dosyalar indirilmiş olmalıdır (`git lfs pull`).
+- Binary bir sahnenin metin görünümü 40 milyon karakterle sınırlıdır. Sahne görünümünde sınır yoktur.
+- Asset isimlerinin listesi ilk kullanımda bütün git geçmişinden, git yoksa projedeki `.meta` dosyalarından çıkarılır, bu yüzden ilk açılış daha uzun sürebilir.
 - Paketlerdeki asset'lerin adları için Unity projesi git deposunun kökünde olmalıdır.
 
 ## Derleme

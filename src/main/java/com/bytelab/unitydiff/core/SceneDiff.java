@@ -79,9 +79,13 @@ public final class SceneDiff {
 
     /** Either text may be null when the file does not exist on that side. */
     public static Result compare(String before, String after, Source beforeSource, Source afterSource) {
-        UnityFile a = before == null ? UnityFile.empty() : UnityFile.parse(before);
-        UnityFile b = after == null ? UnityFile.empty() : UnityFile.parse(after);
-        SceneDiff d = new SceneDiff(a, b, beforeSource, afterSource);
+        Lines shared = new Lines();
+        return compare(before == null ? null : UnityFile.parse(before, shared), after == null ? null : UnityFile.parse(after, shared), beforeSource, afterSource);
+    }
+
+    /** Either file may be null when it does not exist on that side. */
+    public static Result compare(UnityFile before, UnityFile after, Source beforeSource, Source afterSource) {
+        SceneDiff d = new SceneDiff(before == null ? UnityFile.empty() : before, after == null ? UnityFile.empty() : after, beforeSource, afterSource);
         d.result.wholeFile = before == null || after == null;
         d.run();
         return d.result;
