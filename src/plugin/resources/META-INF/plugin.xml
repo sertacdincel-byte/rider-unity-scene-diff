@@ -1,19 +1,27 @@
-<idea-plugin>
+<idea-plugin url="https://github.com/sertacdincel-byte/rider-unity-scene-diff">
   <id>com.bytelab.unitydiff</id>
   <name>Unity Scene Diff</name>
-  <version>1.1.0</version>
+  <version>1.1.1</version>
   <vendor>Bytelab</vendor>
   <description><![CDATA[
-    <p>Readable diffs of Unity scenes and prefabs. The diff window offers a "Unity scene" viewer next to the text viewer:</p>
+    <p>Readable diffs of Unity scenes and prefabs: which objects, components and Inspector fields changed, instead of YAML lines.</p>
     <ul>
-      <li>By change: the same edit on many objects is one row.</li>
-      <li>By hierarchy: the changed objects in their tree, with an Inspector-like before and after panel.</li>
-      <li>Asset, script and prefab names come from the git history of each side, or from the project on disk when it is not in git. Fields deleted from a script are shown as deleted.</li>
-      <li>Lines that cannot be interpreted are listed as they are; double-click any row to see its line in the text diff.</li>
+      <li><b>By change:</b> the same edit on many objects is one row.</li>
+      <li><b>By hierarchy:</b> the changed objects in their tree, with an Inspector-like before and after panel.</li>
+      <li><b>Real names:</b> asset, script and prefab names come from the Git history of each side, or from the project on disk when it is not in Git.</li>
+      <li><b>Text and binary scenes</b> are read, without needing Unity.</li>
+      <li><b>Nothing is dropped silently:</b> lines that cannot be interpreted are listed as they are.</li>
     </ul>
-    <p>Everything runs locally. Projects in git need git on the PATH. Scenes can be saved as text or as binary.</p>
+    <p><b>Getting started:</b> Open a diff of a <code>.unity</code> or <code>.prefab</code> file and pick <b>Unity scene</b> in the viewer list.</p>
+    <p><b>Requirements:</b> Projects in Git need <code>git</code> on the PATH. Everything runs locally. The viewer's own labels are in Turkish.</p>
+    <p><a href="https://github.com/sertacdincel-byte/rider-unity-scene-diff#readme">Documentation</a> &middot; <a href="https://github.com/sertacdincel-byte/rider-unity-scene-diff/blob/main/README.tr.md">T&uuml;rk&ccedil;e</a> &middot; <a href="https://github.com/sertacdincel-byte/rider-unity-scene-diff/issues">Report an issue</a></p>
   ]]></description>
   <change-notes><![CDATA[
+    <p><b>1.1.1</b></p>
+    <ul>
+      <li>Plugin icon in the same style as the other Bytelab plugins.</li>
+      <li>Clearer description, with links to the documentation.</li>
+    </ul>
     <p><b>1.1.0</b></p>
     <ul>
       <li>Scenes and prefabs saved in Unity's binary format are read, without needing Unity.</li>

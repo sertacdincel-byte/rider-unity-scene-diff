@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 — 2026-12-28
+
+- Plugin icon in the same style as the other Bytelab plugins.
+- Clearer description, with links to the documentation.
+
 ## 1.1.0 — 2026-12-26
 
 - Scenes and prefabs saved in Unity's binary format are read, on either side of a diff, without needing Unity.

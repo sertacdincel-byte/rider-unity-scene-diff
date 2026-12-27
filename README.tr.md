@@ -1,58 +1,127 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="src/plugin/resources/META-INF/pluginIcon_dark.svg">
+  <img src="src/plugin/resources/META-INF/pluginIcon.svg" width="96" height="96" alt="Unity Scene Diff ikonu">
+</picture>
+
 # Unity Scene Diff
 
-[English](README.md)
+**Unity sahne ve prefab diff'lerini YAML olarak değil, obje ve alan olarak oku.**
 
-Unity `.unity` ve `.prefab` dosyalarının git diff'ini okunur hale getiren Rider eklentisi. YAML satırları yerine hangi objenin, component'in ve Inspector alanının değiştiğini gösterir. Arayüzü Türkçedir.
+[![Son sürüm](https://img.shields.io/github/v/release/sertacdincel-byte/rider-unity-scene-diff?label=s%C3%BCr%C3%BCm&color=3574F0)](https://github.com/sertacdincel-byte/rider-unity-scene-diff/releases/latest) ![Rider 2026.3+](https://img.shields.io/badge/Rider-2026.3%2B-6C707E)
 
-- **Bir sahne ya da prefab diff'i açın** (Git log, Local Changes, pull request, Compare with Branch) ve diff penceresindeki görüntüleyici listesinden **Unity scene**'i seçin. Metin görüntüleyicisi de yerinde kalır.
-- **Değişikliğe göre:** Birçok objedeki aynı değişiklik tek satırdır, örneğin "Intensity 10 → 1, 16 obje". Sayıya tıklayınca o objeler hiyerarşide seçilir.
-- **Hiyerarşiye göre:** Değişen objeler ağaçtaki yerlerinde, yanında Inspector'a benzeyen Önce / Sonra paneli.
-- **Gerçek isimler:** Asset, script ve prefab değerleri her tarafın kendi commit'inden okunur. Referanslarda guid yerine asset adı görünür.
-- **Script'ten silinen alanlar** kırmızı ve üstü çizili, adı değişen alanlar eski adıyla birlikte gösterilir.
-- **Değişmeyen alanlar** düğmesi, değişen component'lerin diğer alanlarını da ekler. Prefab instance'larda da çalışır.
-- **Önemsiz farklar** (hassasiyet farkı, prefab ile aynı olan override gibi) gizlenir ama sayılır.
-- **Hiçbir şey sessizce atlanmaz:** Yorumlanamayan satırlar olduğu gibi listelenir.
+<a href="README.md">English</a> · <b>Türkçe</b>
 
-Her şey bilgisayarınızda çalışır.
+[Kurulum](#kurulum) · [Kullanım](#kullanım) · [Sorun giderme](#sorun-giderme) · [Değişiklikler](CHANGELOG.md)
+
+</div>
+
+<div align="center">
+  <img src="docs/images/hierarchy.png" width="860" alt="Örnek bir sahnenin diff'i: solda değişen objeler, sağda önceki ve sonraki değerler">
+  <br>
+  <sub>Örnek bir sahnenin diff'i: solda değişen objeler, sağda önceki ve sonraki değerler</sub>
+</div>
+
+## Ne işe yarar
+
+Bir Unity sahnesindeki küçük bir düzenleme yüzlerce YAML satırını değiştirebilir. Bu eklenti Rider'ın diff penceresine, hangi objelerin, component'lerin ve Inspector alanlarının değiştiğini guid yerine gerçek asset adlarıyla gösteren bir görüntüleyici ekler.
+
+Her şey bilgisayarında çalışır. Arayüzü Türkçedir.
+
+## Özellikler
+
+| Özellik | Ne sağlar |
+|---|---|
+| **Hiyerarşiye göre** | Değişen objeler ağaçtaki yerlerinde, yanında Inspector'a benzeyen Önce / Sonra paneli |
+| **Değişikliğe göre** | Birçok objedeki aynı değişiklik tek satırdır; örneğin bütün lambalarda "Intensity 1 → 2.5" |
+| **Gerçek isimler** | Asset, script ve prefab değerleri her tarafın kendi commit'inden okunur |
+| **Script değişiklikleri** | Script'ten silinen alanlar üstü çizili, adı değişenler eski adıyla görünür |
+| **Daha az gürültü** | Hassasiyet farkı gibi önemsiz farklar gizlenir ama sayılır |
+| **Metin ve binary sahneler** | İki biçim de Unity gerekmeden okunur |
+| **Hiçbir şey sessizce atlanmaz** | Yorumlanamayan satırlar olduğu gibi listelenir |
+
+## Gereksinimler
+
+| Ne | Sürüm ya da ayrıntı |
+|---|---|
+| **Rider** | 2026.3 (build 263) veya üstü |
+| **Unity projesi** | Metin ya da binary kaydedilmiş sahneler (Force Text, Mixed ya da Force Binary) |
+| **Git** | Proje Git'teyse PATH'te `git` |
 
 ## Kurulum
 
-Rider 2026.3 (build 263) veya üstü ve bir Unity projesi gerekir. Proje git'teyse PATH'te `git` de olmalıdır. Sahneler metin ya da binary kaydedilmiş olabilir.
+### Önerilen: eklenti deposundan
 
-### Eklenti deposundan (önerilen)
+Bir kez kur, güncellemeler Rider üzerinden kendiliğinden gelsin.
 
-Güncellemeler IDE üzerinden kendiliğinden gelir.
+1. Rider'da **Settings → Plugins** ekranını aç, üstteki **⚙** simgesine tıkla ve **Manage Plugin Repositories…** seç.
+2. **+** düğmesine bas, şu adresi yapıştır ve **OK** de:
 
-1. Rider → **Settings → Plugins → ⚙ → Manage Plugin Repositories… → +**, şu adresi ekleyin:
    ```
    https://github.com/sertacdincel-byte/rider-unity-scene-diff/releases/latest/download/updatePlugins.xml
    ```
-2. **Marketplace** sekmesinde *Unity Scene Diff*'i arayın → **Install** → Rider'ı yeniden başlatın.
 
-### Diskten
+3. **Marketplace** sekmesinde **Unity Scene Diff** ara ve **Install**'a bas.
+4. Rider'ı yeniden başlat.
 
-1. [Releases](https://github.com/sertacdincel-byte/rider-unity-scene-diff/releases) sayfasından `UnitySceneDiff-<sürüm>.zip` dosyasını indirin. Zip'i açmayın.
-2. **Settings → Plugins → ⚙ → Install Plugin from Disk…** → zip'i seçin → yeniden başlatın.
+**Çalışıyor mu?** Bir `.unity` ya da `.prefab` dosyasının diff'ini aç ve diff penceresindeki görüntüleyici listesinden **Unity scene**'i seç.
 
-Bu yolla kurulunca güncellemeler kendiliğinden gelmez.
+<details>
+<summary><b>Zip dosyasından kurulum</b></summary>
 
-## Sınırlar
+<br>
 
-- FBX gibi model dosyalarının içindeki değerler ve obje adları okunamaz. Modellerde yalnızca sahnedeki override'lar bilinir.
-- Binary sahnelerde Unity 5 ve sonrasının Editor'de kaydettiği dosyalar okunur, projenin Unity sürümü fark etmez. Oyun build'inden çıkan dosyalar okunamaz, çünkü içlerinde alan adları yoktur. Git'in ya da bir editörün metin sanıp bozduğu binary sahneler de okunamaz.
-- Git dışında, örneğin Unity Version Control'de (Plastic), asset, script ve prefab adları projenin diskteki şu anki halinden okunur: adı değişen asset yeni adıyla, silinen asset guid'iyle görünür. Eski sürümler için prefab değerleri ve script alanları tahmin edilmez.
-- Rider git'ten 20 MB'tan büyük sürümleri yüklemez, bu yüzden onlarda hiçbir görünüm açılmaz. Sınırı yükseltmek için **Help → Edit Custom Properties** ile açılan dosyaya `idea.max.vcs.loaded.size.kb=204800` (200 MB) ekleyip Rider'ı yeniden başlatın.
-- Git LFS'teki dosyalar indirilmiş olmalıdır (`git lfs pull`).
-- Binary bir sahnenin metin görünümü 40 milyon karakterle sınırlıdır. Sahne görünümünde sınır yoktur.
-- Asset isimlerinin listesi ilk kullanımda bütün git geçmişinden, git yoksa projedeki `.meta` dosyalarından çıkarılır, bu yüzden ilk açılış daha uzun sürebilir.
-- Paketlerdeki asset'lerin adları için Unity projesi git deposunun kökünde olmalıdır.
+1. [Son sürümden](https://github.com/sertacdincel-byte/rider-unity-scene-diff/releases/latest) `UnitySceneDiff-<sürüm>.zip` dosyasını indir. Zip'i açma.
+2. **Settings → Plugins → ⚙ → Install Plugin from Disk…** seç ve zip'i göster.
+3. Rider'ı yeniden başlat.
 
-## Derleme
+Bu yolla güncellemeler kendiliğinden gelmez.
 
-```powershell
-./build.ps1                                     # testleri çalıştırır, build/distributions/UnitySceneDiff-<sürüm>.zip üretir
-./build.ps1 -History C:\yol\UnityProjesi        # projenin bütün git geçmişini de karşılaştırır
-./release.ps1                                   # zip ve updatePlugins.xml ile GitHub release'i
-```
+</details>
 
-Derleme Rider'ın kendi JBR'ıyla yapılır, Gradle gerekmez. Kodun nasıl çalıştığı [İngilizce README](README.md#how-it-works) içinde anlatılıyor.
+<details>
+<summary><b>Kaldırma</b></summary>
+
+<br>
+
+**Settings → Plugins → Installed → Unity Scene Diff → Uninstall**, ardından Rider'ı yeniden başlat.
+
+</details>
+
+## Kullanım
+
+<div align="center"><img src="docs/images/changes.png" width="720" alt="Aynı sahne, değişikliğe göre gruplanmış"></div>
+
+1. Git log, Local Changes, pull request ya da **Compare with Branch** üzerinden bir sahne veya prefab diff'i aç.
+2. Görüntüleyici listesinden **Unity scene**'i seç. Metin görüntüleyicisi de yerinde kalır.
+3. **Değişikliğe göre** ve **Hiyerarşiye göre** arasında geç.
+4. Değişikliğe göre görünümde bir satırın obje sayısına tıklayınca o objeler hiyerarşide seçilir.
+5. Bağlamı görmek için **Değişmeyen alanlar**'ı, gizlenenleri görmek için **Önemsiz farklar**'ı aç.
+6. Bir satıra çift tıklayınca metin diff'indeki satırına gidilir.
+
+## Bilmekte fayda var
+
+- **Modeller (FBX):** İçlerindeki değerler ve obje adları okunamaz; yalnızca sahnedeki override'lar gösterilir.
+- **Binary sahneler:** Unity 5 ve sonrasının Editor'de kaydettiği dosyalar okunur. Oyun build'inden çıkanlar okunamaz, çünkü içlerinde alan adları yoktur. Git'in ya da bir editörün metin sanıp bozduğu binary sahne kalıcı olarak bozuktur.
+- **Git dışında,** örneğin Unity Version Control'de (Plastic), adlar projenin diskteki şu anki halinden gelir: adı değişen asset yeni adıyla, silinen asset guid'iyle görünür. Eski sürümler için prefab değerleri ve script alanları tahmin edilmez.
+- **Git LFS** dosyaları indirilmiş olmalıdır (`git lfs pull`).
+- **İlk diff daha uzun sürebilir,** çünkü asset adlarının listesi bütün Git geçmişinden, Git yoksa `.meta` dosyalarından çıkarılır.
+- Script varsayılanları yalnızca basit sabitlerse karşılaştırılır.
+- Paketlerdeki asset'lerin adları için Unity projesi Git deposunun kökünde olmalıdır.
+- Binary bir sahnenin metin görünümü 40 milyon karakterle sınırlıdır; sahne görünümünde sınır yoktur.
+
+## Sorun giderme
+
+| Belirti | Çözüm |
+|---|---|
+| Çok büyük bir sahnede hiçbir görünüm açılmıyor | Rider, Git'ten 20 MB'tan büyük sürümleri yüklemez. **Help → Edit Custom Properties** ile açılan dosyaya `idea.max.vcs.loaded.size.kb=204800` (200 MB) ekle ve yeniden başlat. |
+| Metin diff'i açılıyor | Diff penceresindeki görüntüleyici listesinden **Unity scene**'i seç. |
+| Asset'ler guid olarak görünüyor | Asset o tarafta bilinmiyor. PATH'te `git` olduğunu ve projenin deponun kökünde olduğunu kontrol et. |
+| *Unity Scene Diff* Marketplace sekmesinde çıkmıyor | **Manage Plugin Repositories…** altındaki adresi ve bilgisayarının github.com'a erişebildiğini kontrol et. |
+
+Çözülmedi mi? **Help → Show Log in Explorer** ile `idea.log`'u aç, `com.bytelab.unitydiff` ara ve [bir issue aç](https://github.com/sertacdincel-byte/rider-unity-scene-diff/issues).
+
+## Geliştirme
+
+Derleme, sürüm çıkarma ve kodun nasıl çalıştığı: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) (İngilizce). Sürümlerdeki değişiklikler: [CHANGELOG.md](CHANGELOG.md) (İngilizce).
