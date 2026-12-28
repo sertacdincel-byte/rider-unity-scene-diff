@@ -1,8 +1,8 @@
 <idea-plugin url="https://github.com/sertacdincel-byte/rider-unity-scene-diff">
   <id>com.bytelab.unitydiff</id>
   <name>Unity Scene Diff</name>
-  <version>1.1.1</version>
-  <vendor>Bytelab</vendor>
+  <version>1.1.2</version>
+  <vendor>BYTE</vendor>
   <description><![CDATA[
     <p>Readable diffs of Unity scenes and prefabs: which objects, components and Inspector fields changed, instead of YAML lines.</p>
     <ul>
@@ -17,9 +17,13 @@
     <p><a href="https://github.com/sertacdincel-byte/rider-unity-scene-diff#readme">Documentation</a> &middot; <a href="https://github.com/sertacdincel-byte/rider-unity-scene-diff/blob/main/README.tr.md">T&uuml;rk&ccedil;e</a> &middot; <a href="https://github.com/sertacdincel-byte/rider-unity-scene-diff/issues">Report an issue</a></p>
   ]]></description>
   <change-notes><![CDATA[
+    <p><b>1.1.2</b></p>
+    <ul>
+      <li>The vendor is now shown as BYTE.</li>
+    </ul>
     <p><b>1.1.1</b></p>
     <ul>
-      <li>Plugin icon in the same style as the other Bytelab plugins.</li>
+      <li>Plugin icon in the same style as the other BYTE plugins.</li>
       <li>Clearer description, with links to the documentation.</li>
     </ul>
     <p><b>1.1.0</b></p>
