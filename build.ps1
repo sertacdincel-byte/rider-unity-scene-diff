@@ -30,7 +30,7 @@ $testSources = @(Get-ChildItem (Join-Path $root 'src\test\java') -Recurse -Filte
 & $javac --release 21 -Xlint:all -encoding UTF-8 -cp $classes -d $tests @testSources
 if ($LASTEXITCODE) { throw 'javac failed for the tests' }
 
-& $java -cp "$classes;$tests" com.bytelab.unitydiff.core.CoreTest
+& $java -cp "$classes;$tests" com.byteplugins.unitydiff.core.CoreTest
 if ($LASTEXITCODE) { throw 'core tests failed' }
 
 $plugin = Join-Path $build 'plugin'
@@ -43,7 +43,7 @@ Copy-Item (Join-Path $root 'src\plugin\resources\*') $plugin -Recurse
 if ($History) {
     $log = @()
     if ($Since) { $log += "--since=$Since" }
-    & $java -Xmx4g -cp $classes com.bytelab.unitydiff.core.Cli history $History @log -- '*.unity' '*.prefab'
+    & $java -Xmx4g -cp $classes com.byteplugins.unitydiff.core.Cli history $History @log -- '*.unity' '*.prefab'
     if ($LASTEXITCODE) { throw 'history check found problems' }
 }
 

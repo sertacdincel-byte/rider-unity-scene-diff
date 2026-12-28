@@ -65,6 +65,8 @@ Set it up once, and updates arrive through Rider by themselves.
 3. In the **Marketplace** tab, search for **Unity Scene Diff** and press **Install**.
 4. Restart Rider.
 
+**Have a version older than 1.2.0?** Rider does not update it by itself, because 1.2.0 has a new plugin id. Follow the steps above once; the new version takes the place of the old one.
+
 **Does it work?** Open a diff of a `.unity` or `.prefab` file and pick **Unity scene** in the viewer list of the diff window.
 
 <details>
@@ -120,7 +122,7 @@ Updates do not arrive by themselves this way.
 | Assets appear as guids | The asset is unknown on that side. Check that `git` is on the PATH and that the project is the root of its repository. |
 | *Unity Scene Diff* is not in the Marketplace tab | Check the address under **Manage Plugin Repositories…**, and that your computer can reach github.com. |
 
-Still stuck? Open **Help → Show Log in Explorer**, search `idea.log` for `com.bytelab.unitydiff` and [open an issue](https://github.com/sertacdincel-byte/rider-unity-scene-diff/issues).
+Still stuck? Open **Help → Show Log in Explorer**, search `idea.log` for `unitydiff` and [open an issue](https://github.com/sertacdincel-byte/rider-unity-scene-diff/issues).
 
 ## Development
 

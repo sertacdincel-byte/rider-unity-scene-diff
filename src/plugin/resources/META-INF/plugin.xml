@@ -1,7 +1,7 @@
 <idea-plugin url="https://github.com/sertacdincel-byte/rider-unity-scene-diff">
-  <id>com.bytelab.unitydiff</id>
+  <id>com.byte.unitydiff</id>
   <name>Unity Scene Diff</name>
-  <version>1.1.2</version>
+  <version>1.2.0</version>
   <vendor>BYTE</vendor>
   <description><![CDATA[
     <p>Readable diffs of Unity scenes and prefabs: which objects, components and Inspector fields changed, instead of YAML lines.</p>
@@ -17,6 +17,10 @@
     <p><a href="https://github.com/sertacdincel-byte/rider-unity-scene-diff#readme">Documentation</a> &middot; <a href="https://github.com/sertacdincel-byte/rider-unity-scene-diff/blob/main/README.tr.md">T&uuml;rk&ccedil;e</a> &middot; <a href="https://github.com/sertacdincel-byte/rider-unity-scene-diff/issues">Report an issue</a></p>
   ]]></description>
   <change-notes><![CDATA[
+    <p><b>1.2.0</b></p>
+    <ul>
+      <li>New plugin id, under the BYTE name. Rider sees this version as a new plugin and does not offer it as an update: install it once, then restart Rider. It takes the place of the older version.</li>
+    </ul>
     <p><b>1.1.2</b></p>
     <ul>
       <li>The vendor is now shown as BYTE.</li>
@@ -52,6 +56,6 @@
     <plugin id="com.intellij.modules.platform"/>
   </dependencies>
   <extensions defaultExtensionNs="com.intellij">
-    <diff.DiffTool implementation="com.bytelab.unitydiff.SceneDiffTool"/>
+    <diff.DiffTool implementation="com.byteplugins.unitydiff.SceneDiffTool"/>
   </extensions>
 </idea-plugin>

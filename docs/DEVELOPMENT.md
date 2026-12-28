@@ -17,7 +17,7 @@ The build compiles with Rider's own JBR against its `lib` folder, without Gradle
 The comparison has no IDE dependencies. After a build:
 
 ```
-java -cp build/classes com.bytelab.unitydiff.core.Cli show <repo> <commit>:<path>   # add --quiet to see folded rows
+java -cp build/classes com.byteplugins.unitydiff.core.Cli show <repo> <commit>:<path>   # add --quiet to see folded rows
 ```
 
 It needs Java 21 or later; Rider's own is in `%LOCALAPPDATA%\Programs\Rider\jbr\bin`.

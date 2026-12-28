@@ -65,6 +65,8 @@ Bir kez kur, güncellemeler Rider üzerinden kendiliğinden gelsin.
 3. **Marketplace** sekmesinde **Unity Scene Diff** ara ve **Install**'a bas.
 4. Rider'ı yeniden başlat.
 
+**1.2.0'dan eski bir sürüm mü kurulu?** 1.2.0 yeni bir eklenti kimliği taşıdığı için Rider onu kendiliğinden güncellemez. Yukarıdaki adımları bir kez uygula, yeni sürüm eskisinin yerine geçer.
+
 **Çalışıyor mu?** Bir `.unity` ya da `.prefab` dosyasının diff'ini aç ve diff penceresindeki görüntüleyici listesinden **Unity scene**'i seç.
 
 <details>
@@ -120,7 +122,7 @@ Bu yolla güncellemeler kendiliğinden gelmez.
 | Asset'ler guid olarak görünüyor | Asset o tarafta bilinmiyor. PATH'te `git` olduğunu ve projenin deponun kökünde olduğunu kontrol et. |
 | *Unity Scene Diff* Marketplace sekmesinde çıkmıyor | **Manage Plugin Repositories…** altındaki adresi ve bilgisayarının github.com'a erişebildiğini kontrol et. |
 
-Çözülmedi mi? **Help → Show Log in Explorer** ile `idea.log`'u aç, `com.bytelab.unitydiff` ara ve [bir issue aç](https://github.com/sertacdincel-byte/rider-unity-scene-diff/issues).
+Çözülmedi mi? **Help → Show Log in Explorer** ile `idea.log`'u aç, `unitydiff` ara ve [bir issue aç](https://github.com/sertacdincel-byte/rider-unity-scene-diff/issues).
 
 ## Geliştirme
 
